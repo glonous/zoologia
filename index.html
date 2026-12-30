@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffc83a">
+<title>Zoología · Cartas extra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* Familiar = el zoo de día. Adulto = el zoo de noche. Cada carta lleva una piel de animal. */
+:root{color-scheme:light;--bg:#ffc83a;--ink:#17322a;--soft:#5a4a12;--card:#fffdf6;--cardink:#17322a;--acc:#0c7a55;--accink:#fff}
+[data-mode=adulto]{color-scheme:dark;--bg:#0f2430;--ink:#eef5f2;--soft:#a5bcc2;--card:#1d3c4a;--cardink:#f4f8f5;--acc:#ff6f4e;--accink:#2a0d05}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 Grandstander,ui-rounded,"Trebuchet MS",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+h1,p{margin:0}
+[hidden]{display:none!important}
+
+.home{min-height:100dvh;max-width:560px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
+.home h1{font-weight:900;font-size:clamp(50px,16vw,84px);line-height:.95;letter-spacing:-.03em}
+.home>p{font-size:18px;max-width:32ch;margin-bottom:4px}
+.deck{flex:1 0 auto;min-height:150px;max-height:260px;border-radius:26px;overflow:hidden;display:flex;flex-direction:column;text-align:left;padding:0;transition:transform .12s}
+.deck:active{transform:scale(.98)}
+.deck .pelt{flex:1;min-height:60px}
+.deck .txt{padding:16px 20px 18px}
+.deck b{display:block;font-weight:900;font-size:32px;line-height:1.1}
+.deck.fam{background:#fffdf6;color:#17322a}
+.deck.adu{background:#0f2430;color:#eef5f2}
+
+.play{min-height:100dvh;max-width:1100px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top button{min-height:44px;padding:0 10px;font-weight:700}
+.status{text-align:center;font-weight:700;font-size:18px;min-height:1.4em}
+.hand{flex:1;display:flex;flex-direction:column;gap:10px}
+.slot{flex:1 0 auto;min-height:104px;display:flex;transition:flex-grow .35s cubic-bezier(.2,.8,.2,1)}
+.slot.played{flex-grow:1.7}
+.card{position:relative;flex:1;display:flex;border-radius:22px;overflow:hidden;background:var(--card);color:var(--cardink);text-align:left;padding:0;transition:transform .12s,opacity .3s}
+.card .pelt{flex:none;width:52px}
+.card .body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:14px 18px}
+.card .q{font-weight:700;font-size:clamp(20px,5.7vw,27px);line-height:1.18;text-wrap:balance}
+button.card:active{transform:scale(.98)}
+.waiting .card:not(.on){opacity:.45;cursor:default}
+.chosen .card:not(.on){opacity:.7}
+.card.on{background:var(--acc);color:var(--accink)}
+.card.on .q{font-size:clamp(23px,6.6vw,32px)}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.secs{font-weight:900;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.back{min-height:44px;padding:0 14px;border-radius:14px;border:2px solid currentColor;font-weight:700;font-size:15px}
+.card.on button:focus-visible{outline-color:currentColor}
+.bar{position:absolute;left:0;right:0;bottom:0;height:7px;background:currentColor;transform-origin:left}
+.new{animation:deal .45s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes deal{from{transform:translateY(40px) rotate(-3deg);opacity:0}}
+
+.card .num{font-weight:700;font-size:14px;line-height:1;margin-bottom:-4px}
+.see{align-self:center;min-height:44px;padding:0 16px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+
+.links{display:flex;justify-content:center;flex-wrap:wrap;gap:0 8px}
+.give{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px}
+.give small{grid-column:1/-1;font-size:16px;font-weight:700}
+.give button{min-height:46px;padding:0 8px;border-radius:14px;background:var(--accink);color:var(--acc);font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-mode=adulto] .give button{color:#fff}
+.who h2{margin:0 0 8px;font-weight:900;font-size:22px}
+.who small{font-weight:500;font-size:16px}
+.who form{display:flex;gap:8px}
+.who input{flex:1;font:inherit;font-size:18px;min-height:50px;padding:0 14px;border:0;border-radius:14px;background:var(--card);color:var(--cardink)}
+.who input::placeholder{color:#5d6d64;opacity:1}
+.who input:focus-visible{outline:4px solid var(--ink)}
+.who form button{padding:0 18px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:900}
+.who form button:disabled,.who input:disabled{opacity:.5}
+#pmsg:empty{display:none}
+#pmsg{margin-top:8px;font-weight:700}
+#plist{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+#plist li{display:flex;align-items:center;margin-top:8px;border-radius:14px;background:var(--card);padding-left:14px;font-weight:700}
+#plist button{min-width:44px;min-height:44px;padding:0 12px;font-weight:900}
+
+.who2{margin-bottom:22px}
+.who2 h2{margin:0 4px 8px;font-weight:900;font-size:26px}
+.who2 p{margin:0 4px}
+.cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:8px}
+.list{max-width:1100px;margin:0 auto;padding:0 12px max(24px,env(safe-area-inset-bottom))}
+.lhead{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 0 10px}
+.lhead button{min-height:44px;padding:0 14px;font-weight:700;border-radius:14px}
+.lhead [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#count{font-weight:700;padding:4px 4px 12px}
+#all{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:8px}
+#all li,.cards li{display:flex;align-items:center;gap:12px;background:var(--card);color:var(--cardink);border-radius:14px;padding:12px 14px;line-height:1.25}
+#all b,.cards b{flex:none;width:2.6em;font-weight:900;font-size:19px}
+#all span,.cards span{flex:1}
+#all .off{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--soft)}
+#all .off span{text-decoration:line-through}
+#all em{font-style:normal;font-weight:700;font-size:14px}
+
+@media (min-width:760px){
+  .play{padding:20px 24px 28px;gap:18px}
+  .hand{flex-direction:row;gap:18px;max-height:600px}
+  .slot{flex:1 1 0}
+  .slot.played{flex-grow:1.35}
+  .card{flex-direction:column}
+  .card .pelt{width:auto;height:110px}
+  .card .body{padding:22px 24px 26px}
+  .card .q,.card.on .q{font-size:clamp(20px,2.5vw,31px)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="home" id="home">
+  <h1>Zoología</h1>
+  <p>Cartas de preguntas extra. Añade jugadores si quieres y elige un mazo.</p>
+  <section class="who">
+    <h2>Jugadores <small id="pcount"></small></h2>
+    <form id="addForm"><input id="pname" placeholder="Nombre" aria-label="Nombre del jugador" maxlength="12" autocomplete="off" enterkeyhint="done"><button type="submit">Añadir</button></form>
+    <p id="pmsg" role="status"></p>
+    <ul id="plist"></ul>
+  </section>
+  <button class="deck fam" data-deck="familiar"><span class="pelt" data-p="0"></span><span class="txt"><b>Familiar</b>Para todas las edades</span></button>
+  <button class="deck adu" data-deck="adulto"><span class="pelt" data-p="1"></span><span class="txt"><b>Adulto</b>Fiestas, ex y malas decisiones</span></button>
+  <button class="see" id="seeHome">Ver todo el mazo</button>
+</main>
+
+<main class="play" id="play" hidden>
+  <div class="top"><button id="exit">Inicio</button><button id="shuffle">Nueva partida</button></div>
+  <p class="status" id="status" role="status"></p>
+  <div class="hand" id="hand"></div>
+  <div class="links"><button class="see" id="seePlayers">Ver jugadores</button><button class="see" id="seePlay">Ver todo el mazo</button></div>
+</main>
+
+<main class="list" id="list" hidden>
+  <div class="lhead">
+    <button id="back">Volver</button>
+    <div class="tabs" role="group" aria-label="Mazo"><button data-tab="familiar">Familiar</button><button data-tab="adulto">Adulto</button></div>
+  </div>
+  <p id="count"></p>
+  <ul id="all"></ul>
+</main>
+
+<main class="list" id="players" hidden>
+  <div class="lhead"><button id="backP">Volver</button></div>
+  <div id="pcards"></div>
+</main>
+
+<script>
+/* ====== CARTAS ======
+   El número de cada carta es su posición en la lista: F1, F2... en familiar y A1, A2... en adulto.
+   Para que los números no cambien: añade las nuevas AL FINAL y no borres ninguna.
+   Para quitar una carta del juego, pon su código en ANULADAS. */
+const CARTAS = {
+familiar: [
+"¿Qué animal ganaría una carrera de sacos?",
+"¿Qué animal sería el mejor portero de fútbol?",
+"¿Qué animal haría más trampas jugando al parchís?",
+"¿Qué animal ganaría al escondite?",
+"¿Qué animal daría los mejores abrazos?",
+"¿Qué animal roncaría más fuerte?",
+"¿Qué animal sería el profe más estricto?",
+"¿Qué animal se comería los deberes?",
+"¿Qué animal tendría la habitación más desordenada?",
+"¿Qué animal sería el mejor superhéroe?",
+"¿Qué animal sería el villano de la película?",
+"¿Qué animal estaría más gracioso con sombrero?",
+"¿Qué animal ocuparía más sitio en el sofá?",
+"¿Qué animal sería el peor compañero de tienda de campaña?",
+"¿Qué animal daría más miedo encontrarse de noche en el pasillo?",
+"¿Qué animal ganaría un concurso de baile?",
+"¿Qué animal cantaría peor en la ducha?",
+"¿Qué animal sería el mejor cocinero?",
+"¿Qué animal tardaría más en arreglarse para salir?",
+"¿Qué animal llegaría siempre tarde a clase?",
+"¿Qué animal sería el mejor detective?",
+"¿Qué animal guardaría mejor un secreto?",
+"¿Qué animal contaría los peores chistes?",
+"¿Qué animal sería el mejor bombero?",
+"¿Qué animal se marearía antes en un barco?",
+"¿Qué animal lloraría viendo una peli de dibujos?",
+"¿Qué animal necesitaría el cepillo de dientes más grande?",
+"¿Qué animal sería el más difícil de bañar?",
+"¿Qué animal sería la peor mascota para un piso pequeño?",
+"¿Qué animal llevarías a clase para presumir?",
+"¿Qué animal te gustaría que te llevara al cole?",
+"¿Qué animal conduciría peor un autobús?",
+"¿Qué animal rompería antes una silla?",
+"¿Qué animal se comería una pizza entera él solo?",
+"¿Qué animal soplaría mejor las velas de una tarta?",
+"¿Qué animal sería el rey o la reina de los mares?",
+"¿Qué animal sobreviviría mejor en el desierto?",
+"¿Qué animal lo pasaría peor en la nieve?",
+"¿Qué animal sería el mejor astronauta?",
+"¿Qué animal ganaría un concurso de miradas?",
+"¿Qué animal tiene más cara de sueño?",
+"¿Qué animal tiene más cara de no haber roto un plato?",
+"¿Qué animal sería el más pesado preguntando «¿falta mucho?»?",
+"¿Qué animal haría el mejor castillo de arena?",
+"¿Qué animal sería el mejor jugador de baloncesto?",
+"¿Qué animal se quedaría atascado en un tobogán?",
+"¿Qué animal sería el mejor pirata?",
+"¿Qué animal tendría la risa más contagiosa?",
+"¿Qué animal sería el mejor peluche?",
+"¿Qué animal viviría más años?",
+"¿Qué animal huele peor?",
+"¿Qué animal ve mejor de noche?",
+"¿Qué animal tendría el disfraz más fácil de hacer?",
+"¿Qué animal sería el más difícil de dibujar?",
+"¿Qué animal sería el más divertido de imitar?",
+"¿Qué animal haría más ruido en una biblioteca?",
+"¿Qué animal sería el mejor cartero?",
+"¿Qué animal gastaría más en zapatos?",
+"¿Qué animal sería el capitán del equipo?",
+"¿Qué animal se perdería en un centro comercial?",
+"¿Qué animal le caería mejor a tu abuela?",
+"¿Qué animal sería el mejor mago?",
+"¿Qué animal escaparía antes del zoo?",
+"¿Qué animal sería el mejor socorrista en la piscina?",
+"¿Qué animal te despertaría más temprano un domingo?",
+"¿Qué animal estaría más elegante con traje?",
+"¿Qué animal sería el mejor guardián de un tesoro?",
+"¿Qué animal comería más verdura sin quejarse?",
+"¿Qué animal ganaría una pelea de almohadas?",
+"¿Qué animal llegaría a ser presidente?"
+],
+adulto: [
+"¿Qué animal me comería primero?",
+"¿Qué animal es el mejor furry?",
+"¿Con qué animal te irías de fiesta?",
+"¿Qué animal sería el borracho más tóxico?",
+"¿Qué animal se parece más a tu ex?",
+"¿Qué animal le escribiría a su ex a las 4 de la mañana?",
+"¿Qué animal acabaría la noche llorando en el baño?",
+"¿Qué animal acabaría sin camiseta en una boda?",
+"¿Qué animal tendría el peor perfil de Tinder?",
+"¿Qué animal pondría una foto con un coche que no es suyo?",
+"¿Qué animal te dejaría en visto?",
+"¿Qué animal te haría ghosting después de tres citas?",
+"¿Qué animal diría «no busco nada serio»?",
+"¿Qué animal diría «te quiero» en la primera cita?",
+"¿Qué animal se iría sin pagar su parte de la cena?",
+"¿Qué animal pediría dinero prestado y desaparecería?",
+"¿Qué animal te intentaría meter en una estafa piramidal?",
+"¿Qué animal perdería el sueldo en el casino?",
+"¿Qué animal invertiría todos sus ahorros en criptomonedas?",
+"¿Qué animal vomitaría en el taxi?",
+"¿Qué animal acabaría en el calabozo esta noche?",
+"¿A qué animal llamarías para que te sacara del calabozo?",
+"¿Qué animal te ayudaría a esconder un cadáver?",
+"¿Qué animal sería el primero en delatarte a la policía?",
+"¿Qué animal tiene más pinta de asesino en serie?",
+"¿Qué animal montaría una secta?",
+"¿Qué animal se uniría a una secta sin darse cuenta?",
+"¿Qué animal sería el peor compañero de piso?",
+"¿Qué animal sería el peor jefe?",
+"¿Qué animal se liaría con alguien en la cena de empresa?",
+"¿Qué animal sería despedido por su historial de internet?",
+"¿Qué animal tendría un OnlyFans secreto?",
+"¿Qué animal ganaría más dinero vendiendo fotos de sus pies?",
+"¿Qué animal sería el mejor stripper?",
+"¿Qué animal estaría más ridículo en tanga?",
+"¿Qué animal llevaría mejor el cuero?",
+"¿Qué animal tiene más pinta de ir a una playa nudista?",
+"¿Qué animal tiene más energía de sugar daddy?",
+"¿Qué animal sería el más infiel?",
+"¿Qué animal revisaría el móvil de su pareja?",
+"¿Qué animal se ha divorciado más veces?",
+"¿Qué animal se casaría borracho en Las Vegas?",
+"¿Qué animal arruinaría una boda con su discurso?",
+"¿Qué animal sería la peor suegra?",
+"¿Por qué animal cambiarías a tu cuñado?",
+"¿Qué animal da más la chapa cuando bebe?",
+"¿Qué animal tendría la peor resaca?",
+"¿Qué animal aguantaría más chupitos?",
+"¿Qué animal diría «la última y nos vamos» a las 6 de la mañana?",
+"¿Qué animal pediría reguetón al DJ toda la noche?",
+"¿Qué animal empezaría una pelea en la puerta de la discoteca?",
+"¿A qué animal no dejaría entrar el portero?",
+"¿Qué animal se tatuaría el nombre de su ligue de una semana?",
+"¿Qué animal haría más ruido en la habitación de al lado?",
+"¿Qué animal fingiría un dolor de cabeza?",
+"¿Qué animal da más vergüenza ajena ligando?",
+"¿Qué animal mandaría audios de siete minutos?",
+"¿Qué animal mandaría un mensaje subido de tono al grupo de la familia?",
+"¿Qué animal se tiraría un pedo y culparía a otro?",
+"¿Qué animal no se lavaría las manos al salir del baño?",
+"¿Qué animal necesita ir a terapia con más urgencia?",
+"¿Qué animal es una red flag con patas (o sin ellas)?",
+"¿Qué animal sería el mejor amigo tóxico?",
+"¿Qué animal lloraría después de ver su cuenta bancaria?",
+"¿Qué animal daría la peor charla de educación sexual?",
+"¿Qué animal sería el más insoportable en un after?",
+"¿Qué animal te daría más vergüenza en la calle?",
+"¿Qué animal se parece más a ti un lunes por la mañana?",
+"¿Qué animal se parece más a quien tiene la ficha de primer jugador?",
+"¿Qué animal sobreviviría menos en una película de terror?",
+"¿Qué animal haría el peor baile sexy?",
+"¿Qué animal se colaría en una boda solo por la barra libre?",
+"¿Qué animal se despertaría en otra ciudad sin saber cómo llegó?",
+"¿Qué animal besa peor?",
+"¿Qué animal se pondría celoso de tu perro?",
+"¿Qué animal robaría las toallas del hotel?",
+"¿Qué animal se operaría la cara y lo negaría?",
+"¿Qué animal te robaría el ligue delante de ti?",
+"¿Qué animal diría que solo fuma cuando bebe?",
+"¿Qué animal espiaría a tu ex desde una cuenta falsa?"
+]};
+// Cartas anuladas: no salen al jugar, pero se conservan para no repetirlas al crear nuevas.
+// Ejemplo: const ANULADAS = ["F12", "A3"];
+const ANULADAS = ["A10","A22","A24","A32","A37","A46","A55","A58","A60"];
+const SEGUNDOS = 30;
+/* ====== FIN DE LO EDITABLE ====== */
+
+const svg = (w,h,bg,body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'><rect width='100%' height='100%' fill='${bg}'/>${body}</svg>`)}")`;
+const PIELES = [
+  // jirafa
+  svg(76,76,'#fbe3b0',`<g fill='#c0752c' stroke='#c0752c' stroke-width='4' stroke-linejoin='round'><path d='M6 7 30 5 35 22 22 33 5 27z'/><path d='M44 6 69 9 70 28 52 32 43 21z'/><path d='M7 38 20 42 25 60 14 70 5 58z'/><path d='M30 38 44 31 56 41 51 57 34 58z'/><path d='M65 38 71 42 70 60 60 56z'/><path d='M32 67 53 66 56 71 30 71z'/></g>`),
+  // leopardo
+  svg(72,72,'#f3b04a',`<g fill='none' stroke='#2b1a10' stroke-width='6' stroke-linecap='round'><path d='M10 19q-3-10 7-12M25 11q5 7-2 13'/><path d='M46 11q9-7 15 2M60 23q-8 6-15 0'/><path d='M28 40q9-6 14 3M40 53q-9 4-13-4'/><path d='M59 44q8 3 5 12M53 57q-3-6 1-10'/><path d='M8 46q5-4 9 0M17 57q-5 5-10 0'/></g><g fill='#2b1a10'><circle cx='36' cy='28' r='3'/><circle cx='47' cy='66' r='3'/><circle cx='21' cy='66' r='2.5'/></g>`),
+  // cebra
+  svg(64,80,'#fbfaf5',`<g fill='none' stroke='#15181a' stroke-width='9'><path d='M0 8Q16-4 32 8T64 8'/><path d='M0 28Q16 16 32 28T64 28'/><path d='M0 48Q16 36 32 48T64 48'/><path d='M0 68Q16 56 32 68T64 68'/></g>`),
+  // vaca
+  svg(110,110,'#fbfaf5',`<g fill='#2a2422'><path d='M10 14q18-14 34 0t-2 26q-14 4-22-4t-10-22z'/><path d='M66 40q16-12 30 4t-6 30q-14 2-20-10t-4-24z'/><path d='M14 66q16-6 26 8t-8 26q-18 2-22-12t4-22z'/><path d='M70 4q14-2 18 8t-12 10-6-18z'/><path d='M58 88q12-6 16 4t-12 12-4-16z'/></g>`),
+  // tigre
+  svg(70,60,'#f5852a',`<g fill='#1d1510'><path d='M0 6Q20 4 34 14 18 14 0 14z'/><path d='M70 20Q48 20 36 31 54 30 70 28z'/><path d='M0 36Q18 34 30 44 16 45 0 44z'/><path d='M70 48Q54 47 42 56 56 57 70 55z'/></g>`),
+  // serpiente
+  svg(48,48,'#8fc45a',`<path d='M24 3 45 24 24 45 3 24z' fill='#2f6b3a'/><path d='M24 14 34 24 24 34 14 24z' fill='#e9d44c'/>`)
+];
+const codigo = (m,q) => (m === 'familiar' ? 'F' : 'A') + (CARTAS[m].indexOf(q) + 1);
+const activas = m => CARTAS[m].filter(q => !ANULADAS.includes(codigo(m,q)));
+const $ = id => document.getElementById(id);
+const paint = el => { el.style.backgroundImage = PIELES[el.dataset.p % PIELES.length]; };
+document.querySelectorAll('.pelt').forEach(paint);
+
+// Se guarda en el móvil: si se bloquea la pantalla o se recarga, la mano sigue igual.
+const KEY = m => 'zoologia:' + m;
+const save = () => { try { localStorage.setItem(KEY(mode), JSON.stringify(st)); } catch(e){} };
+const load = m => {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY(m)));
+    if (s && s.hand.length === 3 && s.hand.every(q => activas(m).includes(q))) {
+      // Las cartas añadidas desde la última vez entran en el mazo ya barajado.
+      const nuevas = CARTAS[m].slice(s.n ?? 70);
+      s.pile = s.pile.filter(q => activas(m).includes(q) && !nuevas.includes(q));
+      if (nuevas.length) s.pile = mix([...s.pile, ...nuevas.filter(q => activas(m).includes(q))]);
+      s.n = CARTAS[m].length;
+      return s;
+    }
+  } catch(e){}
+  return null;
+};
+const mix = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+
+let mode, st, fresh = [], tick;
+
+function deal(m){ const pile = mix(activas(m)); return {n: CARTAS[m].length, hand: pile.splice(0,3), pile, played:-1, until:0}; }
+function draw(){
+  // Mazo agotado: se vuelven a barajar todas menos las que están en la mano.
+  if (!st.pile.length) st.pile = mix(activas(mode).filter(q => !st.hand.includes(q)));
+  return st.pile.pop();
+}
+function open(m){
+  mode = m; st = load(m); fresh = [];
+  if (!st){ st = deal(m); fresh = [0,1,2]; }
+  save(); show();
+}
+// Jugadores (opcional) y los códigos de las cartas que ha recibido cada uno.
+const MAX = 6;
+let people = [];
+try { people = JSON.parse(localStorage.getItem('zoologia:jugadores')) || []; } catch(e){}
+const savePeople = () => { try { localStorage.setItem('zoologia:jugadores', JSON.stringify(people)); } catch(e){} };
+const textoDe = c => CARTAS[c[0] === 'F' ? 'familiar' : 'adulto'][c.slice(1) - 1];
+
+function view(id){
+  for (const v of ['home','play','list','players']) $(v).hidden = v !== id;
+  if (id === 'home') delete document.documentElement.dataset.mode;
+  else if (mode) document.documentElement.dataset.mode = mode;
+  scrollTo(0,0);
+}
+function show(){ view('play'); render(); }
+// Turno: elegir carta (played) > entregarla (until) > cuenta atrás > carta nueva.
+function play(i){
+  if (st.until) return;
+  st.played = i; save(); render();
+  $('hand').querySelector('.give button').focus({preventScroll:true});
+  $('hand').querySelector('.on').scrollIntoView({block:'nearest'});
+}
+function give(name){
+  const p = people.find(p => p.name === name);
+  if (p){ p.cards.push(codigo(mode, st.hand[st.played])); savePeople(); }
+  st.to = p ? name : ''; st.until = Date.now() + SEGUNDOS*1000;
+  save(); render();
+}
+function undo(){
+  const i = st.played, p = people.find(p => p.name === st.to);
+  if (st.until){
+    if (p){ const k = p.cards.lastIndexOf(codigo(mode, st.hand[i])); if (k >= 0) p.cards.splice(k,1); savePeople(); }
+    st.until = 0; st.to = '';
+  } else st.played = -1;
+  save(); render();
+}
+function refill(){
+  const i = st.played;
+  st.hand[i] = draw(); st.played = -1; st.until = 0; st.to = ''; fresh = [i];
+  save(); render();
+}
+function render(){
+  clearInterval(tick);
+  const waiting = st.until > 0, hand = $('hand');
+  hand.classList.toggle('waiting', waiting); hand.classList.toggle('chosen', st.played >= 0 && !waiting);
+  hand.replaceChildren(...st.hand.map((q,i) => {
+    const on = i === st.played;
+    const slot = document.createElement('div'); slot.className = 'slot' + (on ? ' played' : '');
+    const c = document.createElement(on ? 'div' : 'button'); c.className = 'card' + (on ? ' on' : '') + (fresh.includes(i) ? ' new' : '');
+    const p = document.createElement('span'); p.className = 'pelt'; p.dataset.p = CARTAS[mode].indexOf(q); paint(p);
+    const b = document.createElement('span'); b.className = 'body';
+    const t = document.createElement('span'); t.className = 'q'; t.textContent = q;
+    const n = document.createElement('span'); n.className = 'num'; n.textContent = codigo(mode,q); b.append(n,t);
+    if (on){
+      const f = document.createElement('span'); f.className = 'foot';
+      const back = document.createElement('button'); back.className = 'back'; back.onclick = undo;
+      c.append(p,b);
+      if (waiting){
+        back.textContent = 'Deshacer entrega';
+        const s = document.createElement('span'); s.className = 'secs'; s.ariaHidden = 'true'; f.append(s, back);
+        const bar = document.createElement('span'); bar.className = 'bar'; c.append(bar);
+      } else {
+        const g = document.createElement('span'); g.className = 'give';
+        const btn = (txt, name) => { const e = document.createElement('button'); e.textContent = txt; e.onclick = () => give(name); return e; };
+        if (people.length){
+          const l = document.createElement('small'); l.textContent = 'Entregar a'; g.append(l);
+          people.forEach(x => { const e = btn(x.name, x.name); e.ariaLabel = 'Entregar a ' + x.name; g.append(e); });
+        } else g.append(btn('Entregar',''));
+        back.textContent = 'Cancelar'; b.append(g); f.append(back);
+      }
+      b.append(f);
+    } else { c.disabled = waiting; c.onclick = () => play(i); c.append(p,b); }
+    slot.append(c); return slot;
+  }));
+  fresh = [];
+  $('status').textContent = waiting ? (st.to ? `Entregada a ${st.to}. ` : 'Entregada. ') + 'Ahora llega otra' : st.played >= 0 ? '¡A votar! Después, entrega la carta' : 'En tu turno, elige una carta';
+  if (waiting){
+    const secs = hand.querySelector('.secs'), bar = hand.querySelector('.bar');
+    const step = () => {
+      const left = st.until - Date.now();
+      if (left <= 0) return refill();
+      secs.textContent = Math.ceil(left/1000);
+      bar.style.transform = `scaleX(${Math.min(1,left/(SEGUNDOS*1000))})`;
+    };
+    tick = setInterval(step, 200); step();
+  }
+}
+document.querySelectorAll('.deck').forEach(b => b.onclick = () => open(b.dataset.deck));
+$('exit').onclick = () => { clearInterval(tick); view('home'); drawPeople(); };
+
+// Las acciones que borran cartas entregadas piden un segundo toque.
+function twice(btn, needed, act){
+  if (!needed || btn.dataset.sure) return act();
+  const old = btn.textContent; btn.dataset.sure = 1; btn.textContent = '¿Seguro?';
+  setTimeout(() => { delete btn.dataset.sure; btn.textContent = old; }, 3000);
+}
+$('shuffle').onclick = e => twice(e.currentTarget, people.some(p => p.cards.length), () => {
+  people.forEach(p => p.cards = []); savePeople();
+  try { localStorage.removeItem(KEY(mode === 'familiar' ? 'adulto' : 'familiar')); } catch(e){}
+  st = deal(mode); fresh = [0,1,2]; save(); render();
+});
+
+function drawPeople(){
+  $('pcount').textContent = people.length ? `${people.length} de ${MAX}` : `(opcional, hasta ${MAX})`;
+  $('pname').disabled = $('addForm').lastElementChild.disabled = people.length >= MAX;
+  $('plist').replaceChildren(...people.map(p => {
+    const li = document.createElement('li'), x = document.createElement('button');
+    x.textContent = '×'; x.ariaLabel = 'Quitar a ' + p.name;
+    x.onclick = () => twice(x, p.cards.length, () => { people = people.filter(q => q !== p); savePeople(); drawPeople(); });
+    li.append(p.name, x); return li;
+  }));
+}
+$('addForm').onsubmit = e => {
+  e.preventDefault();
+  const name = $('pname').value.trim(); $('pmsg').textContent = '';
+  if (!name || people.length >= MAX) return;
+  if (people.some(p => p.name.toLowerCase() === name.toLowerCase())){ $('pmsg').textContent = `Ya hay alguien que se llama ${name}.`; return; }
+  people.push({name, cards: []}); savePeople(); $('pname').value = ''; drawPeople();
+};
+drawPeople();
+
+$('seePlayers').onclick = () => {
+  view('players');
+  const sec = people.map(p => {
+    const s = document.createElement('section'); s.className = 'who2';
+    const h = document.createElement('h2'); h.textContent = p.name; s.append(h);
+    if (p.cards.length){
+      const ul = document.createElement('ul'); ul.className = 'cards';
+      p.cards.forEach(c => { const li = document.createElement('li'), n = document.createElement('b'), t = document.createElement('span'); n.textContent = c; t.textContent = textoDe(c); li.append(n,t); ul.append(li); });
+      s.append(ul);
+    } else { const e = document.createElement('p'); e.textContent = 'Aún no ha recibido cartas.'; s.append(e); }
+    return s;
+  });
+  if (!sec.length){ const e = document.createElement('p'); e.textContent = 'No hay jugadores. Puedes añadirlos desde Inicio.'; sec.push(e); }
+  $('pcards').replaceChildren(...sec);
+};
+$('backP').onclick = () => view('play');
+
+// Vista de todo el mazo
+let from;
+function list(m){
+  document.documentElement.dataset.mode = m;
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === m));
+  const off = CARTAS[m].length - activas(m).length;
+  $('count').textContent = `${activas(m).length} cartas en juego` + (off ? `, ${off} ${off === 1 ? 'anulada' : 'anuladas'}` : '');
+  $('all').replaceChildren(...CARTAS[m].map(q => {
+    const li = document.createElement('li'), n = document.createElement('b'), t = document.createElement('span');
+    n.textContent = codigo(m,q); t.textContent = q; li.append(n,t);
+    if (ANULADAS.includes(codigo(m,q))){ li.className = 'off'; const e = document.createElement('em'); e.textContent = 'Anulada'; li.append(e); }
+    return li;
+  }));
+  scrollTo(0,0);
+}
+function openList(m, origin){ from = origin; view('list'); list(m); }
+$('seeHome').onclick = () => openList('familiar','home');
+$('seePlay').onclick = () => openList(mode,'play');
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => list(b.dataset.tab));
+$('back').onclick = () => view(from);
+</script>
+</body>
+</html>
